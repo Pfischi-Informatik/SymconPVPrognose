@@ -55,13 +55,15 @@ for ($h = 8; $h < 16; $h++) $fc['hourly'][] = ['ts' => $d0 + $h * 3600, 'pv_esti
 assert($C::sumDaily($fc)['daily'][0]['pv_estimate'] == 0.32, 'Winterstunden unter 0.05 kWh zaehlen mit');
 
 // --- vergangene Stunden aus altem Cache -------------------------------------
-$new = ['daily' => [['ts' => $d0]], 'hourly' => [['ts' => $d0 + 12 * 3600, 'pv_estimate' => 1.0]]];
-$old = ['hourly' => [['ts' => $d0 + 10 * 3600, 'pv_estimate' => 0.5], ['ts' => $d0 + 11 * 3600, 'pv_estimate' => 0.7],
+$new = ['info' => ['pvhash' => 'a'], 'daily' => [['ts' => $d0]], 'hourly' => [['ts' => $d0 + 12 * 3600, 'pv_estimate' => 1.0]]];
+$old = ['info' => ['pvhash' => 'a'], 'hourly' => [['ts' => $d0 + 10 * 3600, 'pv_estimate' => 0.5], ['ts' => $d0 + 11 * 3600, 'pv_estimate' => 0.7],
     ['ts' => $d0 + 12 * 3600, 'pv_estimate' => 9.9], ['ts' => $d0 - 3600, 'pv_estimate' => 5.0]]];
 $m = $C::mergeToday($new, $old, date('Ymd'));
 assert(array_column($m['hourly'], 'ts') === [$d0 + 36000, $d0 + 39600, $d0 + 43200], 'nur fehlende heutige Stunden, sortiert');
 assert($m['daily'][0]['pv_estimate'] == 2.2);
 assert($C::mergeToday($new, null, date('Ymd')) === $new, 'ohne Cache unveraendert');
+$old['info']['pvhash'] = 'b';
+assert($C::mergeToday($new, $old, date('Ymd')) === $new, 'anders gerechneter Cache (z.B. Wh) wird nicht gemischt');
 
 // --- Stundenertrag aus Tageszaehler ------------------------------------------
 $archive = [[$d0 + 4, 0.0], [$d0 + 9 * 3600 + 900, 0.1], [$d0 + 11 * 3600 + 600, 0.3], [$d0 + 11 * 3600 + 3000, 0.5]];

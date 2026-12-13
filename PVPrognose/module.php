@@ -378,7 +378,8 @@ class PVPrognoseCalc{
 		if(!isset($this->fc["hourly"])){
 			return false;
 		}
-		
+		$this->fc["info"]["pvhash"] = md5(json_encode($PV));
+
 
 		foreach($this->fc["hourly"] as $k => $fc){         
 			$ts       = $fc["ts"];
@@ -1074,9 +1075,11 @@ class PVPrognoseCalc{
 		return $fc;
 	}
 
-	/** Stunden von heute, die in der neuen Prognose fehlen (schon vorbei), aus der alten uebernehmen. */
+	/** Stunden von heute, die in der neuen Prognose fehlen (schon vorbei), aus der alten uebernehmen, wenn gleich gerechnet. */
 	public static function mergeToday(array $fc, $old, string $today): array {
 		if(empty($fc["hourly"]) || empty($old["hourly"])) return $fc;
+		// nur mit gleichen Anlagen-Einstellungen gerechnete Stunden uebernehmen (sonst z.B. Wh in kWh gemischt)
+		if(($old["info"]["pvhash"] ?? null) !== ($fc["info"]["pvhash"] ?? "")) return $fc;
 		$first = min(array_column($fc["hourly"], "ts"));
 		foreach($old["hourly"] as $o){
 			if(date("Ymd", $o["ts"]) == $today && $o["ts"] < $first && isset($o["pv_estimate"])){
