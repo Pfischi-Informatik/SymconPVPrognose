@@ -2,7 +2,8 @@
 
 /**
  * php .test/live.php        Logik offline
- * php .test/live.php live   echte DWD-Prognose fuer die eigene Anlage; Archiv auf Symcon nur lesend
+ * SYMCON_API=http://<host>:3777/api/ INSTANCE=<id> ARCHIVE=<archiv-id> php .test/live.php live
+ *                           echte DWD-Prognose fuer die eigene Anlage; Archiv auf Symcon nur lesend
  */
 
 ini_set('zend.assertions', '1');
@@ -23,11 +24,11 @@ function IPS_GetVariable($id) { return ['VariableChanged' => 0]; }
 function GetValue($id) { global $vars; return $vars[$id]['value']; }
 function SetValue($id, $v) { global $vars; $vars[$id]['value'] = $v; }
 function IPS_VariableProfileExists($n) { return true; }
-function IPS_GetInstanceListByModuleID($g) { return [11486]; }
+function IPS_GetInstanceListByModuleID($g) { return [(int) (getenv('ARCHIVE') ?: 1)]; }
 function rpc($m, ...$p) {
     $ctx = stream_context_create(['http' => ['method' => 'POST', 'header' => 'Content-Type: application/json',
         'content' => json_encode(['jsonrpc' => '2.0', 'id' => 1, 'method' => $m, 'params' => $p]), 'timeout' => 10]]);
-    return json_decode(file_get_contents('http://10.10.0.125:3777/api/', false, $ctx), true)['result'];
+    return json_decode(file_get_contents(getenv('SYMCON_API'), false, $ctx), true)['result'];
 }
 $archive = null; // null = live, sonst [[ts, value], ...]
 function AC_GetLoggedValues($a, $id, $s, $e, $l) {
@@ -83,9 +84,9 @@ echo "Offline OK\n";
 
 if (($argv[1] ?? '') !== 'live') return;
 
-// --- echte Prognose mit Konfiguration der Instanz 22670 -----------------------
+// --- echte Prognose mit Konfiguration einer bestehenden Instanz ----------------
 $archive = null;
-$cfg = json_decode(rpc('IPS_GetConfiguration', 22670), true);
+$cfg = json_decode(rpc('IPS_GetConfiguration', (int) getenv('INSTANCE')), true);
 $loc = json_decode($cfg['location'], true);
 $PV = ['kwp' => $cfg['kwp'], 'azimuth' => $cfg['azimuth'], 'tilt' => $cfg['tilt'], 'pvtype' => $cfg['type'] == 1 ? 'D' : '',
     'efficiency' => $cfg['efficiency'], 'lon' => $loc['longitude'], 'lat' => $loc['latitude'], 'tempkoeff' => $cfg['tempkoeff'],
@@ -97,6 +98,6 @@ $f = $calc->getForecast();
 echo 'Modell ', $f['info']['model'], ', erste Stunde ', date('d.m. H:i', $f['hourly'][0]['ts']), "\n";
 foreach ($f['daily'] as $d) echo date('D d.m.', $d['ts']), ': ', $d['pv_estimate'] ?? '-', " kWh\n";
 // Ist-Ertrag der letzten Tage zum Vergleich
-foreach (rpc('AC_GetAggregatedValues', 11486, $cfg['pv_id'], 1, strtotime('-6 days 00:00'), time(), 0) as $a) {
+foreach (rpc('AC_GetAggregatedValues', IPS_GetInstanceListByModuleID('')[0], $cfg['pv_id'], 1, strtotime('-6 days 00:00'), time(), 0) as $a) {
     echo 'Ist ', date('D d.m.', $a['TimeStamp']), ': ', round($a['Avg'], 1), " kWh\n";
 }

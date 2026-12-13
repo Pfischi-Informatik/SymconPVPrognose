@@ -30,5 +30,5 @@ Die Optimierung braucht einige Tage Verlauf, bis Faktoren wirken.
 
 ```bash
 php .test/live.php          # Logik offline
-php .test/live.php live     # echte DWD-Prognose, liest Archiv auf Symcon nur
+SYMCON_API=http://<host>:3777/api/ INSTANCE=<id> ARCHIVE=<archiv-id> php .test/live.php live
 ```
