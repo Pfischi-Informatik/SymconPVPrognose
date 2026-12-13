@@ -1,0 +1,12 @@
+{
+    "id": "{D7F6B237-CDB9-414C-A524-39CA1DC40C02}",
+    "author": "Dominik Pfister",
+    "name": "PV Prognose",
+    "url": "https://github.com/Pfischi-Informatik/SymconPVPrognose",
+    "compatibility": {
+        "version": "7.1"
+    },
+    "version": "1.0",
+    "build": 1,
+    "date": 0
+}

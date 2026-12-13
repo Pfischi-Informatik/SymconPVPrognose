@@ -1,0 +1,12 @@
+{
+    "id": "{D77B58B0-C509-4D15-818D-CF074447DF54}",
+    "name": "PV Prognose",
+    "type": 3,
+    "vendor": "",
+    "aliases": ["PV Forecast korrigiert"],
+    "parentRequirements": [],
+    "childRequirements": [],
+    "implemented": [],
+    "prefix": "PVP",
+    "url": "https://github.com/Pfischi-Informatik/SymconPVPrognose"
+}
